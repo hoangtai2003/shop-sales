@@ -7,7 +7,7 @@ vi.mock('../../api/client.js', () => ({
   api: { createOrder: vi.fn(), editOrder: vi.fn() },
 }))
 const { api, ApiError } = await import('../../api/client.js')
-const { payment, quickAmounts, savedMessage, toRequest } = await import('./order.js')
+const { payment, quickAmounts, receipt, savedMessage, toRequest } = await import('./order.js')
 const { saveOrder } = await import('./saveOrder.js')
 
 const line = (name, quantity, price) => ({ name, quantity, price, category: '' })
@@ -17,9 +17,9 @@ const draft = (fields) => ({
 })
 
 describe('tính tiền', () => {
-  test('AT-03 thối lại 150.000', () => expect(payment(draft({ received: '500000' }))).toMatchObject({ amount: 150000, blocked: null }))
+  test('AT-03 trả lại 150.000', () => expect(payment(draft({ received: '500000' }))).toMatchObject({ amount: 150000, blocked: null }))
   test('AT-04 thiếu 150.000 thì không lưu', () =>
-    expect(payment(draft({ received: '200000' }))).toMatchObject({ amount: 150000, label: 'Khách đưa còn thiếu', blocked: 'Chưa đủ tiền' }))
+    expect(payment(draft({ received: '200000' }))).toMatchObject({ amount: 150000, label: 'Còn thiếu', blocked: 'Chưa đủ tiền' }))
   test('để trống là đưa vừa đủ', () => expect(payment(draft())).toMatchObject({ amount: 0, blocked: null }))
   test('dòng đang gõ được tính vào đơn', () => {
     const d = draft({ name: ' Rổ  nhựa ', price: '20000', quantity: '2' })
@@ -35,6 +35,12 @@ describe('tính tiền', () => {
     expect(payment(d)).toMatchObject({ amount: 290000, label: 'Ghi nợ', blocked: null })
     expect(toRequest(d)).toMatchObject({ customer_name: 'Cô Lan', paid_amount: 60000, prepaid_method: 'transfer' })
     expect(toRequest({ ...d, received: '' })).toMatchObject({ paid_amount: 0, prepaid_method: null })
+  })
+  test('hóa đơn: có cả dòng đang gõ, đơn dài thì gộp phần cuối', () => {
+    const lines = (n) => Array.from({ length: n }, (_, i) => line(`Bát ${i}`, 1, 1000))
+    expect(receipt(draft({ lines: [] }))).toEqual({ shown: [], note: 'Chưa có sản phẩm nào' })
+    expect(receipt(draft({ lines: lines(4), price: '5000' }))).toMatchObject({ shown: { length: 5 }, note: null })
+    expect(receipt(draft({ lines: lines(7) }))).toMatchObject({ shown: { length: 4 }, note: 'và 3 sản phẩm nữa' })
   })
   test('mệnh giá gợi ý', () => expect([quickAmounts(210000), quickAmounts(500000), quickAmounts(0)]).toEqual([[250000, 300000, 500000], [], []]))
 })
@@ -80,7 +86,7 @@ describe('lưu đơn', () => {
     expect.assertions(1)
   })
   test('câu báo sau khi lưu', () => {
-    expect(savedMessage(reply(draft()), 500000, false)).toMatchObject({ title: 'Đã lưu đơn DH1, 350.000 đ', result: 'Thối khách 150.000' })
+    expect(savedMessage(reply(draft()), 500000, false)).toMatchObject({ title: 'Đã lưu đơn DH1, 350.000 đ', result: 'Trả lại khách 150.000' })
     expect(savedMessage({ ...reply(draft()), payment_method: 'credit', debt_amount: 90000, customer_name: 'Cô Lan' }, 0, true))
       .toMatchObject({ title: 'Đã lưu thay đổi của đơn DH1, 350.000 đ', result: 'Cô Lan nợ 90.000' })
   })

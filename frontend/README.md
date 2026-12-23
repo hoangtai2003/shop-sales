@@ -28,7 +28,7 @@ Lệnh này tạo thư mục `dist`. FastAPI tự phục vụ thư mục đó, n
 - `src/pages/`: sáu màn hình, mỗi màn một thư mục. Phần tính tiền ở `Sell/order.js`, phần lưu đơn an toàn khi mất mạng ở `Sell/saveOrder.js`.
 - `src/components/`: ô tiền, bàn phím số, nút chọn, biểu đồ.
 - `src/hooks/`: đơn đang nhập dở (`useDraft`), tự tải lại (`useVersion`).
-- `src/styles/`: màu và chữ ở `tokens.css`; bố cục đổi ở bề ngang 900 px.
+- `src/styles/`: màu và chữ ở `tokens.css`; bố cục đổi ở bề ngang 900 px, menu có logo dài từ 1200 px.
 
 ## Kiểm thử
 

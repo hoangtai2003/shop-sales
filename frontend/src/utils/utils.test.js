@@ -19,6 +19,7 @@ describe('tiền', () => {
     expect(pressKey('4', '5', 999)).toBe('45')
     expect(pressKey('999', '9', 999)).toBe('999')
     expect(pressKey('45', 'back', 999)).toBe('4')
+    expect(pressKey('45', 'clear', 999)).toBe('')
   })
 })
 

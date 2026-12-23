@@ -1,6 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from 'react-router-dom'
 import { api } from '../../api/client.js'
+import { Huge } from '../../components/Huge.jsx'
+import { Cut, Receipt } from '../../components/Receipt.jsx'
 import { ErrorNote, Loaded } from '../../components/Status.jsx'
 import { clearEdit, readEdit } from '../../hooks/useDraft.js'
 import { reloadAll } from '../../hooks/useVersion.js'
@@ -14,7 +16,7 @@ export const methodName = (o) => (o.cancelled_at ? 'Đã hủy' : METHOD[o.payme
 export function OrderDetail({ code, compact, withDate }) {
   const query = useQuery({ queryKey: ['orders', 'detail', code], queryFn: ({ signal }) => api.order(code, signal) })
   return (
-    <div className={compact ? 'm-order__detail' : 'card detail'}>
+    <div className={compact ? 'm-order__detail' : 'detail'}>
       <Loaded query={query} rows={3}>{(o) => <DetailView o={o} compact={compact} withDate={withDate} />}</Loaded>
     </div>
   )
@@ -41,32 +43,50 @@ function DetailView({ o, compact, withDate }) {
   const prepaid = o.prepaid_method ? `Trả trước, ${METHOD[o.prepaid_method].toLowerCase()}` : 'Trả trước'
   const toggleLabel = toggle.isPending ? (o.cancelled_at ? 'Đang khôi phục…' : 'Đang hủy…') : o.cancelled_at ? 'Khôi phục đơn' : 'Hủy đơn'
 
-  return <>
-    {!compact && <>
-      <h2 className="title">{o.order_code}</h2>
-      <div className={o.cancelled_at ? 'bad' : 'muted'}>{withDate && `${shortDate(o.sold_date)} lúc `}{timeOf(o.sold_at)}, {methodName(o)}</div>
-      {cancelled && <div className="bad">{cancelled}</div>}
-      {edited && <div className="muted">{edited}</div>}
-    </>}
-    <div className="detail__lines">
-      {o.items.map((i, n) => (
-        <div key={n} className="detail__line">
-          <span><span className="strong block">{i.product_name}</span><span className="small">{i.quantity} × {formatMoney(i.sale_price)}</span></span>
-          <span className="money">{formatMoney(i.amount)}</span>
-        </div>
-      ))}
-    </div>
-    {!compact && <div className="detail__total"><span className="strong">Tổng</span><span className={`amount ${o.cancelled_at ? 'struck' : ''}`}>{formatMoney(o.total_amount)}</span></div>}
-    {o.payment_method === 'credit' && <>
-      <div className="row-between"><span>{prepaid}</span><span className="strong">{formatMoney(o.paid_amount)}</span></div>
-      <div className="row-between strong"><span>{o.customer_name} nợ</span><span>{formatMoney(o.debt_amount)}</span></div>
-    </>}
-    {compact && cancelled && <div className="small bad">{cancelled}</div>}
-    {compact && edited && <div className="small">{edited}</div>}
+  const debt = o.payment_method === 'credit' && <div>
+    <div className="row-between"><span>{prepaid}</span><span className="strong">{formatMoney(o.paid_amount)}</span></div>
+    <div className="row-between strong"><span>{o.customer_name} nợ</span><span>{formatMoney(o.debt_amount)}</span></div>
+  </div>
+  const actions = <>
     <ErrorNote error={toggle.error} />
     <div className="detail__actions">
       {o.editable && <button type="button" className="btn btn--main" disabled={toggle.isPending} onClick={edit}>Sửa đơn</button>}
       <button type="button" className={`btn ${o.cancelled_at ? 'btn--soft' : 'btn--bad'}`} disabled={toggle.isPending} onClick={() => toggle.mutate()}>{toggleLabel}</button>
     </div>
+  </>
+
+  if (compact) {
+    return <>
+      {o.items.map((i, n) => (
+        <div key={n} className="detail__line">
+          <span>{i.product_name}, {i.quantity} × {formatMoney(i.sale_price)}</span><span className="strong nowrap">{formatMoney(i.amount)}</span>
+        </div>
+      ))}
+      {debt}
+      {cancelled && <div className="small bad">{cancelled}</div>}
+      {edited && <div className="small">{edited}</div>}
+      {actions}
+    </>
+  }
+  return <>
+    <Receipt>
+      <div>
+        <h2 className="receipt__title">{o.order_code}</h2>
+        <div className={`receipt__sub ${o.cancelled_at ? 'bad' : 'muted'}`}>{withDate && `${shortDate(o.sold_date)} lúc `}{timeOf(o.sold_at)}, {methodName(o)}</div>
+        {cancelled && <div className="receipt__sub bad">{cancelled}</div>}
+        {edited && <div className="receipt__sub muted">{edited}</div>}
+      </div>
+      <Cut />
+      {o.items.map((i, n) => (
+        <div key={n} className="receipt__row">
+          <span><span className="strong block">{i.product_name}</span><span className="small">{i.quantity} × {formatMoney(i.sale_price)}</span></span>
+          <span className="money">{formatMoney(i.amount)}</span>
+        </div>
+      ))}
+      <Cut />
+      <div className="receipt__row"><span className="receipt__result">Tổng</span><Huge className={o.cancelled_at ? 'struck' : ''} value={o.total_amount} largest={32} /></div>
+      {debt}
+    </Receipt>
+    {actions}
   </>
 }

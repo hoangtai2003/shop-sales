@@ -8,7 +8,7 @@ const add = async (page, name, quantity, price) => {
   await button(page, 'Thêm').click()
 }
 
-test('bán hàng chỉ bằng bàn phím: 45k, Enter, thối tiền (FR-08, AT-02, AT-03)', async ({ page }) => {
+test('bán hàng chỉ bằng bàn phím: 45k, Enter, trả lại tiền (FR-08, AT-02, AT-03)', async ({ page }) => {
   const name = unique('Nồi')
   await page.goto('/')
   await expect(page).toHaveURL('/ban-hang')
@@ -26,13 +26,13 @@ test('bán hàng chỉ bằng bàn phím: 45k, Enter, thối tiền (FR-08, AT-0
   await page.keyboard.press('Enter')
   await expect(field(page, 'Khách đưa')).toBeFocused()
   await page.keyboard.type('200000')
-  await expect(page.getByText('Khách đưa còn thiếu')).toBeVisible()
+  await expect(page.getByText('Còn thiếu', { exact: true })).toBeVisible()
   await expect(button(page, 'Chưa đủ tiền')).toBeDisabled()
   await page.keyboard.press('Control+a')
   await page.keyboard.type('500000')
   await page.keyboard.press('Enter')
   await expect(page.getByText(/Đã lưu đơn DH\S+, 350\.000 đ/)).toBeVisible()
-  await expect(page.getByText('Thối khách 150.000')).toBeVisible()
+  await expect(page.getByText('Trả lại khách 150.000')).toBeVisible()
   await expect(field(page, 'Tên sản phẩm')).toBeFocused()
 
   // Lần sau gõ đúng tên rồi Enter thì giá tự điền, kể cả gõ thật nhanh (AT-01)
@@ -132,9 +132,9 @@ test('bán chịu, thu nợ, thu nhầm thì bỏ (AT-07, AT-08)', async ({ page
   await page.goto('/ban-hang')
   await add(page, unique('Nồi'), '', '300000')
   await button(page, 'Ghi nợ').click()
-  await expect(field(page, 'Tên khách nợ')).toBeFocused()
-  await field(page, 'Tên khách nợ').fill(customer)
-  await field(page, 'Khách trả trước').fill('100000')
+  await expect(field(page, 'Khách nợ')).toBeFocused()
+  await field(page, 'Khách nợ').fill(customer)
+  await field(page, 'Trả trước').fill('100000')
   await button(page, 'Lưu đơn').click()
   await expect(page.getByText(`${customer} nợ 200.000`)).toBeVisible()
 
@@ -192,10 +192,10 @@ test('đổi giá; đổi trùng tên thì báo trước rồi gộp (FR-41)', a
 
 test('mất kết nối thì báo trên mọi màn, có lại thì tự tải (FR-44)', async ({ page, context }) => {
   await page.goto('/hom-nay')
-  await expect(page.getByText('Hôm nay bán được')).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Bán được' })).toBeVisible()
   await context.setOffline(true)
   await expect(page.getByText('Mất kết nối. Số liệu đang xem có thể đã cũ.')).toBeVisible()
-  await expect(page.getByText('Hôm nay bán được')).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Bán được' })).toBeVisible()
   await context.setOffline(false)
   await expect(page.getByText('Mất kết nối. Số liệu đang xem có thể đã cũ.')).toHaveCount(0)
 })

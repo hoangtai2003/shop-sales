@@ -23,9 +23,17 @@ export function allLines(d) {
   return typed ? [...d.lines, typed] : d.lines
 }
 
+/** Các dòng in trên tờ hóa đơn; đơn dài thì phần còn lại gộp thành một câu, để nút Lưu không bị đẩy xuống. */
+export function receipt(d, most = 5) {
+  const lines = allLines(d)
+  const shown = lines.length > most ? lines.slice(0, most - 1) : lines
+  const rest = lines.length - shown.length
+  return { shown, note: !lines.length ? 'Chưa có sản phẩm nào' : rest ? `và ${rest} sản phẩm nữa` : null }
+}
+
 export const clearTyped = { name: '', quantity: '', price: '', category: '' }
 
-/** Tiền thối, số ghi nợ, và vì sao chưa lưu được (blocked là chữ trên nút Lưu). */
+/** Tiền trả lại, số ghi nợ, và vì sao chưa lưu được (blocked là chữ trên nút Lưu). */
 export function payment(d) {
   const total = totalOf(allLines(d))
   const given = d.method === 'transfer' ? 0 : Number(d.received) || 0
@@ -42,7 +50,7 @@ export function payment(d) {
   else if (credit && given >= total) blocked = 'Khách đã trả đủ'
   return {
     total, given, short, noName, noPrice, blocked,
-    label: credit ? 'Ghi nợ' : short ? 'Khách đưa còn thiếu' : 'Thối lại khách',
+    label: credit ? 'Ghi nợ' : short ? 'Còn thiếu' : 'Trả lại',
     amount: credit ? Math.max(0, total - given) : given && total ? Math.abs(given - total) : 0,
   }
 }
@@ -85,6 +93,6 @@ export function savedMessage(order, given, edited) {
     code: order.order_code, edited,
     title: `${edited ? 'Đã lưu thay đổi của đơn' : 'Đã lưu đơn'} ${order.order_code}, ${formatMoney(order.total_amount)} đ`,
     result: order.debt_amount ? `${order.customer_name} nợ ${formatMoney(order.debt_amount)}`
-      : change ? `Thối khách ${formatMoney(change)}` : 'Không phải thối',
+      : change ? `Trả lại khách ${formatMoney(change)}` : 'Không phải trả lại',
   }
 }

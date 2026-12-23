@@ -3,6 +3,8 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { api } from '../../api/client.js'
 import { BarChart } from '../../components/BarChart.jsx'
 import { Choice } from '../../components/Choice.jsx'
+import { Huge } from '../../components/Huge.jsx'
+import { Cut, MoneyRow, Receipt } from '../../components/Receipt.jsx'
 import { Loaded } from '../../components/Status.jsx'
 import { useIsDesktop } from '../../hooks/useMedia.js'
 import { shortDate } from '../../utils/dates.js'
@@ -40,20 +42,19 @@ function missingText(products) {
 
 function ReportView({ r, periods, isDesktop }) {
   const unknown = r.revenue > 0 && r.cost_amount === 0
+  const name = <h1 className="receipt__result">Lãi {PERIODS.find((p) => p.value === r.period).label.toLowerCase()}</h1>
   const everyLabel = isDesktop || r.days.length <= 8
   return <>
     <div className="split__side">
       {!isDesktop && periods}
-      <div className="card card--round">
-        <h1 className="card__label">Lãi {PERIODS.find((p) => p.value === r.period).label.toLowerCase()}</h1>
-        {unknown ? <div className="card__unknown">Chưa tính được vì chưa có giá gốc</div>
-          : <div className={`huge ${r.profit < 0 ? 'bad' : 'good'}`}>{formatMoney(r.profit)}</div>}
-        <div className="sums">
-          <div><span>Doanh thu</span><span className="money">{formatMoney(r.revenue)}</span></div>
-          <div><span>Trừ tiền gốc</span><span className="money">{formatMoney(r.cost_amount)}</span></div>
-          <div><span>Trừ phần chưa rõ gốc</span><span className="money">{formatMoney(r.unknown_cost_revenue)}</span></div>
-        </div>
-      </div>
+      <Receipt>
+        <MoneyRow label="Doanh thu" value={r.revenue} />
+        <MoneyRow label="Trừ tiền gốc" value={r.cost_amount} />
+        <MoneyRow label="Trừ phần chưa rõ gốc" value={r.unknown_cost_revenue} />
+        <Cut />
+        {unknown ? <div>{name}<div className="receipt__unknown">Chưa tính được vì chưa có giá gốc</div></div>
+          : <div className={`receipt__row receipt__row--wrap ${r.profit < 0 ? 'bad' : 'good'}`}>{name}<Huge value={r.profit} /></div>}
+      </Receipt>
       {r.missing_cost_products.length > 0 && (
         <div className="side-note">
           <p>{missingText(r.missing_cost_products)} Nhập thêm thì lãi mới tính đủ.</p>

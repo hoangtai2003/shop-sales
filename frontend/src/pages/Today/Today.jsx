@@ -1,6 +1,8 @@
 import { useQuery } from '@tanstack/react-query'
 import { api } from '../../api/client.js'
 import { BarChart } from '../../components/BarChart.jsx'
+import { Huge } from '../../components/Huge.jsx'
+import { Cut, MoneyRow, Receipt } from '../../components/Receipt.jsx'
 import { Loaded } from '../../components/Status.jsx'
 import { useIsDesktop } from '../../hooks/useMedia.js'
 import { formatMoney } from '../../utils/money.js'
@@ -30,17 +32,19 @@ function TodayView({ t }) {
   const most = Math.max(1, categories[0].revenue)
   return <>
     <div className="split__side">
-      <div className="card card--round">
-        <h1 className="card__label">Hôm nay bán được</h1>
-        <div className="huge">{formatMoney(t.revenue)}</div>
-        <div className="muted">{t.order_count} đơn, {compare(t.revenue_change)}</div>
-      </div>
-      <div className="figures">
-        <Figure label="Tiền mặt đã thu" value={t.cash_amount} note="Cộng thêm tiền lẻ đầu ngày là số tiền phải có trong két." />
-        <Figure label="Chuyển khoản" value={t.transfer_amount} />
-        <Figure label="Bán chịu hôm nay" value={t.credit_amount} />
-        <Figure label="Thu nợ cũ" value={t.debt_collected} note="Đã cộng vào tiền thu ở trên." />
-      </div>
+      <Receipt>
+        <MoneyRow label="Tiền mặt đã thu" value={t.cash_amount} />
+        <MoneyRow label="Chuyển khoản" value={t.transfer_amount} />
+        <MoneyRow label="Bán chịu" value={t.credit_amount} />
+        {/* Thu nợ cũ đã nằm trong tiền thu ở trên nhưng không phải tiền bán hôm nay */}
+        <MoneyRow label="Trừ thu nợ cũ" value={t.debt_collected} />
+        <Cut />
+        <div>
+          <div className="receipt__row"><h1 className="receipt__result">Bán được</h1><Huge value={t.revenue} largest={38} /></div>
+          <div className="receipt__note">{t.order_count} đơn, {compare(t.revenue_change)}</div>
+        </div>
+      </Receipt>
+      <p className="side-note">Cộng tiền mặt đã thu với tiền lẻ đầu ngày là số tiền phải có trong két.</p>
     </div>
     <div className="split__main">
       <section>
@@ -77,8 +81,4 @@ function TodayView({ t }) {
       </div>
     </div>
   </>
-}
-
-function Figure({ label, value, note }) {
-  return <div><div>{label}</div><div className="figures__value">{formatMoney(value)}</div>{note && <div className="figures__note">{note}</div>}</div>
 }

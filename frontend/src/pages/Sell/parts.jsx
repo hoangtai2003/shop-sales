@@ -2,12 +2,13 @@ import { formatMoney } from '../../utils/money.js'
 import { CATEGORIES } from './order.js'
 import { useCustomerSuggestions, useProductSuggestions } from './suggestions.js'
 
-/** Gợi ý sản phẩm; không có gợi ý theo tên thì là nút chọn nhóm hàng (FR-05). */
-export function ProductChips({ draft, change, onPick }) {
+/** Gợi ý sản phẩm; không có gợi ý theo tên thì là nút chọn nhóm hàng (FR-05). labelled thì ghi rõ đây là gợi ý hay nhóm hàng. */
+export function ProductChips({ draft, change, onPick, labelled }) {
   const found = useProductSuggestions(draft)
   const byName = !!draft.name.trim() && found.length > 0
   return (
     <div className="choice choice--scroll" role="group" aria-label={byName ? 'Sản phẩm gợi ý' : 'Nhóm hàng'}>
+      {labelled && <span className="entry__label">{found.length ? 'Gợi ý' : 'Nhóm hàng'}</span>}
       {found.map((p) => (
         <button key={p.id} type="button" className="chip chip--suggest"
           onClick={() => { change({ name: p.name, price: String(p.sale_price), category: p.category }); onPick?.() }}>
