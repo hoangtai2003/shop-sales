@@ -3,7 +3,7 @@ import unicodedata
 
 from app.errors import invalid
 
-MAX_NAME = 200
+MAX_NAME = 100   # SRS 4.8
 
 
 def clean(text: str | None) -> str:

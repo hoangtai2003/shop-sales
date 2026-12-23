@@ -3,7 +3,7 @@ from typing import Annotated, Literal
 
 from fastapi import Path
 
-MAX_MONEY = 1_000_000_000      # giá một đơn vị, đồng
+MAX_MONEY = 99_999_999         # giá một đơn vị, đồng (SRS 4.8)
 MAX_ID = 2**63 - 1
 
 CATEGORIES = ("Bát đĩa", "Nồi xoong", "Cốc chén", "Đồ nhựa", "Khác")

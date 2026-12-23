@@ -69,6 +69,9 @@ def order_detail(cx, order_code: str) -> dict:
         "FROM orders o LEFT JOIN customers c ON c.id = customer_id WHERE order_code = %s", (order_code,)).fetchone()
     if not order:
         raise not_found()
+    edit = cx.execute("SELECT logged_at, (old_values->>'total_amount')::bigint AS total FROM audit_logs "
+                      "WHERE table_name = 'orders' AND record_id = %s AND action = 'update' ORDER BY id DESC LIMIT 1", (order["id"],)).fetchone()
+    order |= {"edited_at": edit and edit["logged_at"], "previous_total": edit and edit["total"]}
     order["items"] = cx.execute(
         "SELECT i.product_name, i.quantity, i.sale_price, i.quantity * i.sale_price AS amount, p.category "
         "FROM order_items i JOIN products p ON p.id = product_id WHERE order_id = %s ORDER BY line_no", (order.pop("id"),)).fetchall()
@@ -204,7 +207,10 @@ def search_condition(q: str, day: dt.date | None) -> tuple[str, dict]:
 def search(date: dt.date | None, q: str, filter: str | None, all_days: bool) -> dict:
     """Lọc theo cách trả thì không gồm đơn đã hủy, để tổng khớp với tiền đã thu."""
     with db.read() as cx:
-        day = date or dates.today(cx)
+        today = dates.today(cx)
+        day = date or today
+        if day > today:
+            raise invalid("Ngày xem không được sau hôm nay.", "INVALID_DATE")
         where, params = [], {"day": day, "filter": filter, "limit": ALL_DAYS_LIMIT + 1 if all_days else None}
         if not all_days:
             where.append("o.sold_date = %(day)s")
@@ -221,8 +227,10 @@ def search(date: dt.date | None, q: str, filter: str | None, all_days: bool) -> 
             "o.cancelled_at, (SELECT COALESCE(jsonb_agg(jsonb_build_object('product_name', product_name, 'quantity', quantity) ORDER BY line_no), '[]') "
             "FROM order_items WHERE order_id = o.id) AS items FROM orders o LEFT JOIN customers c ON c.id = o.customer_id "
             f"WHERE {' AND '.join(where) or 'true'} ORDER BY o.sold_date DESC, o.id DESC LIMIT %(limit)s", params).fetchall()
+        total = None if all_days else cx.execute("SELECT revenue FROM daily_totals WHERE business_date = %s", (day,)).fetchone()
     has_more = all_days and len(orders) > ALL_DAYS_LIMIT
-    return {"date": None if all_days else day, "orders": orders[:ALL_DAYS_LIMIT] if all_days else orders, "has_more": has_more}
+    return {"date": None if all_days else day, "revenue": None if all_days else (total["revenue"] if total else 0),
+            "orders": orders[:ALL_DAYS_LIMIT] if all_days else orders, "has_more": has_more}
 
 
 def get(order_code: str) -> dict:

@@ -25,10 +25,16 @@ class DebtPaymentOut(CustomerBalance):
     cancelled_at: dt.datetime | None
 
 
+class Debtor(CustomerBalance):
+    """Kèm lần mua chịu hoặc trả nợ gần nhất."""
+    last_type: Literal["order", "payment"]
+    last_at: dt.datetime
+
+
 class DebtList(BaseModel):
     total_debt: int
     debtor_count: int
-    customers: list[CustomerBalance]
+    customers: list[Debtor]
 
 
 class HistoryOrder(BaseModel):

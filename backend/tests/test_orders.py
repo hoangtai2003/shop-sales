@@ -146,3 +146,21 @@ def test_all_days_limit(shop):
                      "SELECT 'T' || i, gen_random_uuid(), now() - interval '2 days', 'cash', 777, 777 FROM generate_series(1, 51) i")
     r = shop.ok("GET", "/orders", params={"q": "777", "all_days": True})
     assert (len(r["orders"]), r["has_more"]) == (50, True)
+
+
+def test_input_limits(shop):
+    """SRS 4.8: máy chủ cũng chặn các giới hạn ô nhập."""
+    shop.sell(("R" * 100, 999, 99_999_999))
+    for line, code in [(("R" * 101, 1, 1), "INVALID_INPUT"), (("Rổ", 1000, 1), "INVALID_QUANTITY"), (("Rổ", 1, 100_000_000), "INVALID_PRICE")]:
+        assert shop.error("POST", "/orders", json=shop.body(line)) == (422, code)
+    assert shop.error("GET", "/orders", params={"date": "2999-01-01"}) == (422, "INVALID_DATE")
+
+
+def test_order_book_day_revenue_and_edit_trace(shop):
+    code = shop.sell(("Thớt", 1, 55000))["order_code"]
+    shop.sell(("Rổ", 1, 20000), by="transfer")
+    order = shop.edit(code, ("Thớt", 2, 55000))
+    assert order["previous_total"] == 55000 and order["edited_at"].endswith("+07:00")
+    assert shop.ok("GET", "/orders", params={"q": "ro", "filter": "transfer"})["revenue"] == 130000
+    assert shop.ok("GET", "/orders", params={"all_days": True})["revenue"] is None
+    assert shop.ok("GET", "/orders", params={"date": "2020-01-01"})["revenue"] == 0

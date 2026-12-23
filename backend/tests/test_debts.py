@@ -43,3 +43,14 @@ def test_overpaid_is_not_negative_debt(shop):
     assert shop.error("POST", f"/orders/{code}/cancel") == (409, "ORDER_CANCELLED")
     shop.ok("POST", f"/orders/{code}/restore")
     assert shop.debt("Cô Lan") == 60000
+
+
+def test_debtors_show_latest_activity_and_settled(shop):
+    shop.sell(("Rổ", 1, 50000), by="credit", customer="Cô Lan")
+    shop.sell(("Rổ", 1, 70000), by="credit", customer="Chú Ba")
+    code = shop.sell(("Rổ", 1, 90000), by="credit", customer="Khách hủy")["order_code"]
+    shop.ok("POST", f"/orders/{code}/cancel")
+    shop.pay("Cô Lan", 50000)
+    d = shop.ok("GET", "/debts")
+    assert [(c["name"], c["debt"], c["last_type"]) for c in d["customers"]] == [("Chú Ba", 70000, "order"), ("Cô Lan", 0, "payment")]
+    assert (d["total_debt"], d["debtor_count"]) == (70000, 1)
