@@ -1,0 +1,23 @@
+/* Màu và chữ theo bản giao diện mẫu. Mọi cặp chữ và nền đạt tương phản 4,5:1 (NFR-09). */
+:root {
+  --ground: #f5f7f4;
+  --panel: #cfe0d5;
+  --soft: #e0ebe4;
+  --white: #ffffff;
+  --ink: #17241d;
+  --muted: #4c5d53;
+  --dim: #52625a;
+  --rule: #dce4de;
+  --field: #7e9287;
+  --frame: #7fa98f;
+  --main: #1f6b47;
+  --add: #277d54;
+  --key: #a9c6b4;
+  --off: #c5d2ca;
+  --off-ink: #3f4f46;
+  --bad: #b3261e;
+  --bad-soft: #f9e1dd;
+  --sales: #e0752f;
+  --text: 'Be Vietnam Pro', system-ui, sans-serif;
+  --display: Signika, 'Be Vietnam Pro', sans-serif;
+}

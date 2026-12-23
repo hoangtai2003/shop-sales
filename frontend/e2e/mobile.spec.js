@@ -1,0 +1,68 @@
+import { expect, test } from '@playwright/test'
+import { button, field, makeOrder, unique } from './helpers.js'
+
+const press = async (page, keys) => { for (const k of keys) await button(page, k).tap() }
+
+test('bán bằng bàn phím số: giá, số lượng, tính tiền, thối lại (FR-09)', async ({ page }) => {
+  await page.goto('/ban-hang')
+  await press(page, ['3', '5', '000'])
+  await button(page, 'Thêm').tap()
+  await expect(page.getByText('Ghi tên sản phẩm để thêm')).toBeVisible()
+  await field(page, 'Ghi tên sản phẩm để thêm').fill(unique('Bát'))
+  await button(page, 'Chuyển giữa số lượng và giá').tap()
+  await press(page, ['1', '0'])
+  await page.getByRole('button', { name: /^Tính tiền/ }).tap()
+  await expect(page.getByText('Khách phải trả')).toBeVisible()
+  await button(page, '500.000').tap()
+  await expect(page.getByText('150.000', { exact: true })).toBeVisible()
+  await button(page, 'Lưu đơn').tap()
+  await expect(page.getByText(/Đã lưu đơn DH\S+, 350\.000 đ/)).toBeVisible()
+  await expect(page.getByText('Thối khách 150.000')).toBeVisible()
+  await button(page, 'Sửa đơn này').tap()
+  await expect(page.getByRole('heading', { name: /^Sửa đơn DH/ })).toBeVisible()
+  await page.getByRole('button', { name: /^Tính tiền/ }).tap()
+  await button(page, 'Chuyển khoản').tap()
+  await button(page, 'Lưu thay đổi').tap()
+  await expect(page.getByText(/Đã lưu thay đổi/)).toBeVisible()
+  await expect(page.getByRole('navigation')).toBeVisible()
+})
+
+test('nút Quay lại của điện thoại đưa về đơn, không mất gì', async ({ page }) => {
+  const name = unique('Bát')
+  await page.goto('/ban-hang')
+  await field(page, 'Tên sản phẩm').fill(name)
+  await press(page, ['9', '000'])
+  await page.getByRole('button', { name: /^Tính tiền/ }).tap()
+  await expect(page.getByText('Khách phải trả')).toBeVisible()
+  await page.goBack()
+  await expect(page.getByText(name)).toBeVisible()
+  await button(page, 'Xóa hết').tap()
+  await expect(page.getByText(name)).toHaveCount(0)
+})
+
+test('sổ đơn mở tại chỗ, sổ nợ mở từng khách', async ({ page, request }) => {
+  const customer = unique('Chú Ba')
+  const order = await makeOrder(request, [[unique('Thau'), 1, 60000]], { payment_method: 'credit', customer_name: customer, paid_amount: 0 })
+  await page.goto(`/so-don?tim=${order.order_code}`)
+  await page.getByRole('button', { name: order.order_code }).tap()
+  await expect(page.getByText(`${customer} nợ`)).toBeVisible()
+  await page.goto('/so-no')
+  await page.getByRole('button', { name: customer }).tap()
+  await button(page, 'Trả hết').tap()
+  await button(page, 'Thu nợ').tap()
+  await expect(button(page, 'Thu nợ')).toHaveCount(0)
+  await page.goBack()
+  await expect(page.getByRole('button', { name: customer })).toContainText('Đã trả hết')
+})
+
+test('máy màn ngắn: nút Lưu đơn nằm trong màn hình khi tính tiền', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 640 })
+  await page.goto('/ban-hang')
+  await field(page, 'Tên sản phẩm').fill(unique('Bát'))
+  await press(page, ['1', '9', '000'])
+  await page.getByRole('button', { name: /^Tính tiền/ }).tap()
+  await expect(button(page, 'Lưu đơn')).toBeInViewport({ ratio: 1 })
+  await expect(button(page, '000')).toBeInViewport({ ratio: 1 })
+  await button(page, 'Ghi nợ').tap()
+  await expect(button(page, 'Ghi tên khách đã')).toBeInViewport({ ratio: 1 })
+})
