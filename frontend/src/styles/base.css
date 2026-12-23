@@ -33,15 +33,14 @@ a { color: var(--main); }
 
 .title { font: 600 24px/1.25 var(--display); overflow-wrap: anywhere; }
 .title--page { font-size: 28px; }
-/* Co theo bề ngang của khung, để số tiền dài không gãy dòng */
-.huge { font: 700 clamp(28px, 15.5cqw, 52px)/1.15 var(--display); }
-.huge--debt { font-size: clamp(28px, 15.5cqw, 46px); }
-.amount { font: 600 26px/1.2 var(--display); }
+/* Co theo bề ngang của tờ hóa đơn và số chữ số; chung dòng với nhãn nên chỉ được khoảng hai phần ba bề ngang */
+.huge { font: 700 clamp(18px, calc(110cqw / var(--length, 10)), var(--largest))/1.1 var(--display); }
+.amount { font: 600 24px/1.2 var(--display); }
 
-.card { background: var(--white); border-radius: 34px; box-shadow: inset 0 0 0 4px var(--white), inset 0 0 0 8px var(--frame); padding: 26px 30px 28px; container-type: inline-size; }
-.card--round { border-radius: 36px; }
-.card__label { font-size: 16px; font-weight: 500; }
-.card__unknown { margin-top: 6px; font: 600 26px/1.25 var(--display); }
+.card { padding: 20px 22px 22px; border-radius: 18px; background: var(--white); }
+.card .field { margin-top: 5px; }
+.card .field--box { font-size: 17px; }
+.card .field--number { font-size: 21px; }
 
 .field { width: 100%; height: 44px; padding: 0; border: 0; border-bottom: 2px solid var(--field); border-radius: 0; background: transparent; }
 .field:focus { outline: 0; border-bottom-color: var(--main); box-shadow: 0 2px 0 var(--main); }
@@ -50,16 +49,20 @@ a { color: var(--main); }
 .field--name { height: 48px; font-size: 18px; }
 .field--amount { height: 50px; font: 600 30px var(--display); }
 .field--cost { text-align: right; }
+.field--box { height: 48px; padding: 0 14px; border: 1.5px solid var(--field); border-radius: 12px; background: var(--white); }
+.field--box:focus { border-color: var(--main); box-shadow: 0 0 0 2px var(--main); }
+.field--box[aria-invalid='true'] { border-color: var(--bad); }
+.field--number { text-align: right; font: 600 21px var(--display); }
 
 .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 22px; border-radius: 28px; font-weight: 600; text-decoration: none; }
 .btn--main, .btn--submit, .btn--save, .btn--total { background: var(--main); color: var(--white); }
 .btn--soft { background: var(--soft); color: var(--main); }
 .btn--bad { background: var(--bad-soft); color: var(--bad); }
-.btn--add { flex: none; min-height: 56px; padding: 0 28px; background: var(--add); color: var(--white); font: 700 20px var(--display); }
-.btn--submit { min-height: 54px; font: 700 20px var(--display); }
+.btn--add { flex: none; padding: 0 24px; background: var(--add); color: var(--white); font: 600 19px var(--display); }
+.btn--submit { min-height: 52px; font: 600 19px var(--display); }
 .btn--save { flex: none; width: 100%; min-height: 60px; border-radius: 32px; font: 700 23px var(--display); }
-.btn--total { justify-content: space-between; min-height: 56px; font: 600 20px var(--display); }
-.btn--total span:last-child { font-size: 26px; font-weight: 700; }
+.btn--total { justify-content: space-between; min-height: 50px; font: 600 18px var(--display); }
+.btn--total span:last-child { font-size: 21px; }
 .btn:disabled { background: var(--off); color: var(--off-ink); }
 @media (hover: hover) { button:not(:disabled):hover, .btn:hover { filter: brightness(0.95); } }
 button:not(:disabled):active { filter: brightness(0.9); }
@@ -77,6 +80,9 @@ button:not(:disabled):active { filter: brightness(0.9); }
 .choice--fill { flex-wrap: nowrap; gap: 6px; }
 .choice--fill .chip { flex: 1 1 auto; padding: 0 8px; min-height: 48px; font-size: 15px; font-weight: 600; }
 .chip { flex: none; min-height: 44px; padding: 0 17px; border-radius: 24px; background: var(--white); font-weight: 500; white-space: nowrap; }
+.choice--track { gap: 2px; padding: 4px; border-radius: 26px; background: var(--track); }
+.choice--track .chip { min-height: 44px; background: transparent; }
+.choice--track .chip[aria-pressed='true'] { background: var(--white); color: var(--main); }
 .chip--soft { background: var(--soft); color: var(--main); }
 .chip--suggest, .chip--money { background: var(--white); color: var(--main); }
 .chip--suggest { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }

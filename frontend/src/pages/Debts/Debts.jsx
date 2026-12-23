@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { useSearchParams } from 'react-router-dom'
 import { api } from '../../api/client.js'
+import { Receipt } from '../../components/Receipt.jsx'
 import { Loaded } from '../../components/Status.jsx'
 import { useIsDesktop } from '../../hooks/useMedia.js'
 import { useToday } from '../../hooks/useVersion.js'
@@ -47,7 +48,7 @@ export function Debts() {
     )
   }
   return (
-    <main className="page split split--right">
+    <main className="page split split--right split--wide">
       <div className="split__main split__main--list">
         <Loaded query={query}>{(d) => <>
           <div>
@@ -68,7 +69,7 @@ export function Debts() {
           )}
         </>}</Loaded>
       </div>
-      <aside className="split__side">{selected && <div className="card"><CustomerDebt key={selected} id={selected} /></div>}</aside>
+      <aside className="split__side">{selected && <Receipt><CustomerDebt key={selected} id={selected} /></Receipt>}</aside>
     </main>
   )
 }

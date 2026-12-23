@@ -101,7 +101,7 @@ export function Orders() {
     )
   }
   return (
-    <main className="page split split--right">
+    <main className="page split split--right split--orders">
       <div className="split__main split__main--list">
         <div className="list-head">
           <div><h1 className="title title--page">{title}</h1><div className="muted list-head__sub">{subtitle}&nbsp;</div>{days}</div>
@@ -110,7 +110,7 @@ export function Orders() {
         {filters}
         {rows((orders) => (
           <table className="table table--pick">
-            <thead><tr><th style={{ width: '19%' }}>Mã đơn</th><th style={{ width: '9%' }}>{allDays ? 'Ngày' : 'Giờ'}</th><th>Các sản phẩm</th><th style={{ width: '17%' }}>Cách trả</th><th className="num" style={{ width: '16%' }}>Tổng</th></tr></thead>
+            <thead><tr><th style={{ width: '19%' }}>Mã đơn</th><th style={{ width: '10%' }}>{allDays ? 'Ngày' : 'Giờ'}</th><th>Các sản phẩm</th><th style={{ width: '21%' }}>Cách trả</th><th className="num" style={{ width: '17%' }}>Tổng</th></tr></thead>
             <tbody>{orders.map((o) => (
               <tr key={o.order_code} className={selected === o.order_code ? 'picked' : ''}>
                 <td className="nowrap">{o.order_code}</td><td className="muted">{allDays ? shortDate(o.sold_date) : timeOf(o.sold_at)}</td>

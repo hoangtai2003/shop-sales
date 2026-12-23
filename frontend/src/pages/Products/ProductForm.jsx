@@ -4,6 +4,7 @@ import { api } from '../../api/client.js'
 import { Choice } from '../../components/Choice.jsx'
 import { MoneyInput } from '../../components/MoneyInput.jsx'
 import { ErrorNote } from '../../components/Status.jsx'
+import { useIsDesktop } from '../../hooks/useMedia.js'
 import { reloadAll } from '../../hooks/useVersion.js'
 import { clean, nameKey } from '../../utils/text.js'
 import { CATEGORIES, MAX_NAME } from '../Sell/order.js'
@@ -11,6 +12,7 @@ import { CATEGORIES, MAX_NAME } from '../Sell/order.js'
 /** Sửa tên, giá bán, nhóm. Tên trùng sản phẩm khác thì báo trước rồi mới gộp, vì gộp không lấy lại được (FR-41, FR-47). */
 export function ProductForm({ product, catalog, onClose }) {
   const client = useQueryClient()
+  const isDesktop = useIsDesktop()
   const [name, setName] = useState(product.name)
   const [price, setPrice] = useState(String(product.sale_price))
   const [category, setCategory] = useState(product.category)
@@ -42,12 +44,12 @@ export function ProductForm({ product, catalog, onClose }) {
       <fieldset className="stack" disabled={save.isPending}>
         <div>
           <label htmlFor="sua-ten" className="strong">Tên sản phẩm</label>
-          <input id="sua-ten" className="field field--name" autoComplete="off" autoFocus maxLength={MAX_NAME} value={name} onChange={(e) => setName(e.target.value)} />
+          <input id="sua-ten" className={`field ${isDesktop ? 'field--box' : 'field--name'}`} autoComplete="off" autoFocus maxLength={MAX_NAME} value={name} onChange={(e) => setName(e.target.value)} />
         </div>
         {twin ? <p role="status">Đã có sản phẩm {twin.name}. Lưu thì hai sản phẩm gộp làm một, giữ giá của {twin.name}. Gộp rồi không tách lại được.</p> : <>
           <div>
             <label htmlFor="sua-gia" className="strong">Giá bán</label>
-            <MoneyInput id="sua-gia" className="field--amount" value={price} onChange={setPrice} />
+            <MoneyInput id="sua-gia" className={isDesktop ? 'field--box field--number' : 'field--amount'} value={price} onChange={setPrice} />
           </div>
           <Choice label="Nhóm hàng" tone="soft" options={CATEGORIES.map((c) => ({ value: c, label: c }))} value={category} onChange={setCategory} />
         </>}
@@ -57,7 +59,6 @@ export function ProductForm({ product, catalog, onClose }) {
         <button type="submit" className="btn btn--submit grow" disabled={!!missing || save.isPending}>{save.isPending ? (twin ? 'Đang gộp…' : 'Đang lưu…') : missing || label}</button>
         <button type="button" className="btn btn--soft" onClick={onClose}>Đóng</button>
       </div>
-      <p className="muted">Đổi giá chỉ áp dụng cho lần bán sau. Đơn cũ giữ nguyên số tiền.</p>
     </form>
   )
 }

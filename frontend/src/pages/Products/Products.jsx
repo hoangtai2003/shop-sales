@@ -34,6 +34,7 @@ export function Products() {
     </div>
   )
   const form = product && <ProductForm key={product.id} product={product} catalog={all} onClose={() => setEditing(null)} />
+  const priceNote = <p className="price-note">Đổi giá chỉ áp dụng cho lần bán sau. Đơn cũ giữ nguyên số tiền.</p>
   const more = found.length > limit && (
     <button type="button" className="btn btn--soft more" onClick={() => setLimit(limit + PAGE)}>Hiện thêm, còn {formatMoney(found.length - limit)} sản phẩm</button>
   )
@@ -44,7 +45,7 @@ export function Products() {
       <main className="page m-scroll">
         <div className="m-head"><h1 className="title">{title}</h1></div>
         <div className="m-body">
-          {form || <>
+          {form ? <>{form}{priceNote}</> : <>
             <p className="muted">{intro}</p>
             {search}
             <Loaded query={query}>{() => (shown.length === 0 ? nothing : <>
@@ -66,12 +67,12 @@ export function Products() {
     )
   }
   return (
-    <main className="page split split--right">
+    <main className="page split split--right split--wide">
       <div className="split__main split__main--list">
         <div className="list-head"><div><h1 className="title title--page">{title}</h1><p className="muted">{intro}</p></div>{search}</div>
         <Loaded query={query}>{() => (shown.length === 0 ? nothing : <>
           <div className="table-scroll"><table className="table table--pick" style={{ minWidth: 620 }}>
-            <thead><tr><th>Sản phẩm</th><th style={{ width: '16%' }}>Nhóm</th><th className="num" style={{ width: '20%' }}>Giá gốc</th><th className="num" style={{ width: '15%' }}>Giá bán</th><th className="num" style={{ width: '11%' }}>Đã bán</th><th className="num" style={{ width: '8%' }}>Sửa</th></tr></thead>
+            <thead><tr><th>Sản phẩm</th><th style={{ width: '17%' }}>Nhóm</th><th className="num" style={{ width: '19%' }}>Giá gốc</th><th className="num" style={{ width: '15%' }}>Giá bán</th><th className="num" style={{ width: '11%' }}>Đã bán</th><th className="num" style={{ width: '8%' }}>Sửa</th></tr></thead>
             <tbody data-costs>{shown.map((p) => (
               <tr key={p.id} className={editing === p.id ? 'picked' : ''}>
                 <th scope="row">{p.name}</th><td className="muted">{p.category}</td><td className="tight"><CostInput product={p} /></td>
@@ -83,7 +84,7 @@ export function Products() {
           {more}
         </>)}</Loaded>
       </div>
-      {form && <aside className="split__side"><div className="card">{form}</div></aside>}
+      {form && <aside className="split__side"><div className="card">{form}</div>{priceNote}</aside>}
     </main>
   )
 }

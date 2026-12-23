@@ -2,8 +2,11 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useRef, useState } from 'react'
 import { ApiError, api } from '../../api/client.js'
 import { Choice } from '../../components/Choice.jsx'
+import { Huge } from '../../components/Huge.jsx'
 import { MoneyInput } from '../../components/MoneyInput.jsx'
+import { Cut } from '../../components/Receipt.jsx'
 import { ErrorNote, Loaded } from '../../components/Status.jsx'
+import { useIsDesktop } from '../../hooks/useMedia.js'
 import { reloadAll, useToday } from '../../hooks/useVersion.js'
 import { dateOf, shortDate, timeOf } from '../../utils/dates.js'
 import { formatMoney, MAX_AMOUNT } from '../../utils/money.js'
@@ -14,9 +17,11 @@ const PAID_BY = [{ value: 'cash', label: 'Tiền mặt' }, { value: 'transfer', 
 export function CustomerDebt({ id }) {
   const query = useQuery({ queryKey: ['debts', 'customer', id], queryFn: ({ signal }) => api.debt(id, signal) })
   return <Loaded query={query}>{(c) => <>
-    <h2 className="title">{c.name}</h2>
-    <div className="strong">{c.overpaid > 0 ? 'Khách trả dư' : 'Còn nợ'}</div>
-    <div className="huge huge--debt">{formatMoney(c.overpaid || c.debt)}</div>
+    <h2 className="receipt__title">{c.name}</h2>
+    <div className="receipt__row">
+      <span className="receipt__result">{c.overpaid > 0 ? 'Khách trả dư' : 'Còn nợ'}</span><Huge value={c.overpaid || c.debt} largest={34} />
+    </div>
+    <Cut />
     <CollectForm c={c} />
     <History items={c.history} />
   </>}</Loaded>
@@ -25,6 +30,7 @@ export function CustomerDebt({ id }) {
 function CollectForm({ c }) {
   const client = useQueryClient()
   const [amount, setAmount] = useState('')
+  const isDesktop = useIsDesktop()
   const [method, setMethod] = useState('cash')
   const key = useRef(newKey())
   const value = Number(amount)
@@ -49,11 +55,9 @@ function CollectForm({ c }) {
     <form className="collect" onSubmit={(e) => { e.preventDefault(); if (value && !tooMuch && !collect.isPending) collect.mutate() }}>
       <fieldset className="stack stack--tight" disabled={collect.isPending}>
         <div className="collect__amount">
-          <div className="grow">
-            <label htmlFor="thu" className="strong">Khách trả</label>
-            <MoneyInput id="thu" className="field--amount" max={MAX_AMOUNT} placeholder="0" value={amount} aria-describedby="thu-loi" aria-invalid={tooMuch}
-              onChange={(v) => { setAmount(v); if (!lost) collect.reset() }} />
-          </div>
+          <label htmlFor="thu" className="strong">Khách trả</label>
+          <MoneyInput id="thu" className={`field--number ${isDesktop ? 'field--box' : ''}`} max={MAX_AMOUNT} placeholder="0" value={amount} aria-describedby="thu-loi" aria-invalid={tooMuch}
+            onChange={(v) => { setAmount(v); if (!lost) collect.reset() }} />
           <button type="button" className="btn btn--soft" onClick={() => setAmount(String(c.debt))}>Trả hết</button>
         </div>
         <Choice label="Khách trả bằng" tone="soft" className="choice--fill" options={PAID_BY} value={method} onChange={setMethod} />

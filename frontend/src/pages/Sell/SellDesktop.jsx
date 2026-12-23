@@ -1,11 +1,13 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { Choice } from '../../components/Choice.jsx'
+import { Huge } from '../../components/Huge.jsx'
 import { CrossIcon } from '../../components/Icons.jsx'
 import { MoneyInput } from '../../components/MoneyInput.jsx'
+import { Cut, Receipt, ReceiptLines } from '../../components/Receipt.jsx'
 import { ErrorNote } from '../../components/Status.jsx'
 import { formatMoney, MAX_AMOUNT } from '../../utils/money.js'
 import { nameKey } from '../../utils/text.js'
-import { MAX_NAME, METHODS, PREPAID_METHODS, quickAmounts } from './order.js'
+import { MAX_NAME, METHODS, PREPAID_METHODS, quickAmounts, receipt } from './order.js'
 import { CustomerChips, ProductChips, SavedNote } from './parts.jsx'
 import { findByName } from './suggestions.js'
 
@@ -46,27 +48,30 @@ export function SellDesktop(props) {
     <main className="page sell">
       <fieldset className="sell__left" disabled={saving}>
         <div className="sell__entry">
-          <form className="card entry" onSubmit={submitLine} onKeyDown={ignoreComposing}>
-            <div className="entry__name">
-              <label htmlFor="ten" className={remindName ? 'strong bad' : 'strong'}>{remindName ? 'Ghi tên sản phẩm để thêm' : 'Tên sản phẩm'}</label>
-              <input id="ten" ref={refs.name} className="field field--name" autoComplete="off" autoFocus maxLength={MAX_NAME}
-                placeholder="Ví dụ: Nồi inox 24" aria-invalid={remindName} value={draft.name}
-                onKeyDown={enterName} onChange={(e) => change({ name: e.target.value })} />
+          <form className="entry" onSubmit={submitLine} onKeyDown={ignoreComposing}>
+            <div className="entry__row">
+              <div className="entry__name">
+                <label htmlFor="ten" className={remindName ? 'bad' : ''}>{remindName ? 'Ghi tên sản phẩm để thêm' : 'Tên sản phẩm'}</label>
+                <input id="ten" ref={refs.name} className="field field--box" autoComplete="off" autoFocus maxLength={MAX_NAME}
+                  placeholder="Ví dụ: Nồi inox 24" aria-invalid={remindName} value={draft.name}
+                  onKeyDown={enterName} onChange={(e) => change({ name: e.target.value })} />
+              </div>
+              <div className="entry__quantity">
+                <label htmlFor="sl">Số lượng</label>
+                <input id="sl" ref={refs.quantity} className="field field--box field--number" inputMode="numeric" autoComplete="off" placeholder="1"
+                  value={draft.quantity}
+                  onChange={(e) => change({ quantity: e.target.value.replace(/\D/g, '').replace(/^0+/, '').slice(0, 3) })} />
+              </div>
+              <div className="entry__price">
+                <label htmlFor="gia">Giá</label>
+                <MoneyInput id="gia" inputRef={refs.price} className="field--box field--number" placeholder="0" value={draft.price}
+                  onChange={(price) => change({ price })} />
+              </div>
+              <button type="submit" className="btn btn--add">Thêm</button>
             </div>
-            <div className="entry__quantity">
-              <label htmlFor="sl" className="strong">Số lượng</label>
-              <input id="sl" ref={refs.quantity} className="field field--quantity" inputMode="numeric" autoComplete="off" placeholder="1"
-                value={draft.quantity}
-                onChange={(e) => change({ quantity: e.target.value.replace(/\D/g, '').replace(/^0+/, '').slice(0, 3) })} />
-            </div>
-            <div className="entry__price">
-              <label htmlFor="gia" className="strong">Giá</label>
-              <MoneyInput id="gia" inputRef={refs.price} className="field--price" placeholder="0" value={draft.price}
-                onChange={(price) => change({ price })} />
-            </div>
-            <button type="submit" className="btn btn--add">Thêm</button>
+            <Cut />
+            <ProductChips draft={draft} change={change} onPick={() => focus('quantity')} labelled />
           </form>
-          <ProductChips draft={draft} change={change} onPick={() => focus('quantity')} />
         </div>
 
         <div className="sell__lines">
@@ -77,7 +82,7 @@ export function SellDesktop(props) {
           </div>
           {draft.lines.length > 0 && (
             <table className="table">
-              <thead><tr><th style={{ width: '40%' }}>Sản phẩm</th><th className="num">SL</th><th className="num">Giá</th><th className="num">Thành tiền</th><th className="num">Bỏ</th></tr></thead>
+              <thead><tr><th style={{ width: '40%' }}>Sản phẩm</th><th className="num" style={{ width: '12%' }}>SL</th><th className="num" style={{ width: '18%' }}>Giá</th><th className="num" style={{ width: '20%' }}>Thành tiền</th><th className="num">Bỏ</th></tr></thead>
               <tbody>
                 {draft.lines.map((l, n) => (
                   <tr key={n}>
@@ -93,37 +98,39 @@ export function SellDesktop(props) {
             </table>
           )}
           {saved && <SavedNote saved={saved} onEdit={props.onEditSaved} />}
-          <p className="hint">Nhấn Enter để đi từ tên sản phẩm sang số lượng, sang giá, rồi thêm vào đơn. Gõ 45k là 45.000. Hết sản phẩm thì nhấn Enter khi ô tên trống để sang ô khách đưa, nhấn Enter lần nữa để lưu đơn.</p>
         </div>
       </fieldset>
 
       <form className="sell__pay" onKeyDown={ignoreComposing} onSubmit={(e) => { e.preventDefault(); save() }}>
         <fieldset className="stack" disabled={saving}>
-          <div className="card stack">
-            <div><h2 className="card__label">Khách phải trả</h2><div className="huge">{formatMoney(pay.total)}</div></div>
-            {credit && (
-              <div>
-                <label htmlFor="khach" className="strong">Tên khách nợ</label>
-                <input id="khach" ref={refs.customer} className="field field--name" autoComplete="off" placeholder="Ví dụ: Cô Lan" maxLength={MAX_NAME}
-                  value={draft.customer} onChange={(e) => change({ customer: e.target.value })} />
-              </div>
-            )}
-            {draft.method === 'transfer' ? <p>Xem tiền đã về tài khoản chưa, rồi bấm Lưu đơn.</p> : <>
-              <div>
-                <label htmlFor="dua" className="strong">{credit ? 'Khách trả trước' : 'Khách đưa'}</label>
-                <MoneyInput id="dua" inputRef={refs.received} max={MAX_AMOUNT} className="field--amount" placeholder={credit ? '0' : 'Vừa đủ'}
+          <Receipt>
+            <ReceiptLines {...receipt(draft)} />
+            <Cut />
+            <div className="receipt__row"><h2 className="receipt__label">Phải trả</h2><Huge value={pay.total} largest={26} /></div>
+            {draft.method === 'transfer' ? <><Cut /><p>Xem tiền đã về tài khoản chưa, rồi bấm Lưu đơn.</p></> : <>
+              {credit && (
+                <div className="receipt__row receipt__row--field">
+                  <label htmlFor="khach">Khách nợ</label>
+                  <input id="khach" ref={refs.customer} className="field field--box" autoComplete="off" placeholder="Ví dụ: Cô Lan" maxLength={MAX_NAME}
+                    value={draft.customer} onChange={(e) => change({ customer: e.target.value })} />
+                </div>
+              )}
+              <div className="receipt__row receipt__row--field">
+                <label htmlFor="dua">{credit ? 'Trả trước' : 'Khách đưa'}</label>
+                <MoneyInput id="dua" inputRef={refs.received} max={MAX_AMOUNT} className="field--box field--number" placeholder={credit ? '0' : 'Vừa đủ'}
                   value={draft.received} onChange={(received) => change({ received })} />
               </div>
               {credit && pay.given > 0 && (
                 <Choice label="Khách trả trước bằng" tone="soft" className="choice--fill" options={PREPAID_METHODS}
                   value={draft.prepaidMethod} onChange={(prepaidMethod) => change({ prepaidMethod })} />
               )}
-              <div role="status" className={pay.short ? 'bad' : 'good'}>
-                <div className="strong">{pay.label}</div><div className="huge">{formatMoney(pay.amount)}</div>
+              <Cut />
+              <div role="status" className={`receipt__row ${pay.short ? 'bad' : 'good'}`}>
+                <span className="receipt__result">{pay.label}</span><Huge value={pay.amount} />
               </div>
             </>}
-          </div>
-          <Choice label="Cách trả" className="choice--fill" options={METHODS} value={draft.method} onChange={props.chooseMethod} />
+          </Receipt>
+          <Choice label="Cách trả" className="choice--fill choice--track" options={METHODS} value={draft.method} onChange={props.chooseMethod} />
           {draft.method === 'cash' && pay.total > 0 && (
             <div className="quick">
               <button type="button" className="chip chip--money" onClick={() => change({ received: '' })}>Vừa đủ</button>
