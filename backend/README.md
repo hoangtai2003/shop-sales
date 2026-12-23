@@ -2,6 +2,25 @@
 
 Cần Python 3.12 và PostgreSQL 14 trở lên. Các lệnh dưới đây chạy trong PowerShell, tại thư mục `backend`.
 
+## Chạy bằng Docker
+
+Chỉ cần Docker Desktop, không phải cài Python, Node hay PostgreSQL. Chạy tại thư mục gốc của dự án (nơi có `compose.yaml`).
+
+```powershell
+Copy-Item .env.example .env   # rồi mở .env, đổi mật khẩu
+docker compose up -d --build
+```
+
+Mở http://127.0.0.1:8000 để dùng, http://127.0.0.1:8000/api/docs để thử API.
+
+- Xem log: `docker compose logs -f app`. Dừng: `docker compose down`.
+- `docker compose down -v` **xóa luôn dữ liệu**.
+- Khi sửa code backend: chạy `docker compose watch` để tự cập nhật.
+- Migration chỉ tự chạy lúc tạo cơ sở dữ liệu lần đầu. Tệp thêm sau này phải chạy tay:
+  `docker compose exec db psql -U postgres -d so_ban_hang -f /docker-entrypoint-initdb.d/<tên tệp>.sql`
+
+Phần dưới đây dành cho cách chạy không dùng Docker.
+
 ## Cài đặt lần đầu
 
 ```powershell

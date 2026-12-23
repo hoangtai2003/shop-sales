@@ -1,0 +1,41 @@
+name: so-ban-hang
+
+services:
+  db:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: so_ban_hang
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Chưa đặt DB_PASSWORD, hãy chép .env.example thành .env}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+      # Chỉ tự chạy khi db-data còn trống; tệp migration thêm sau này phải chạy tay
+      - ./backend/migrations:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      # Hỏi qua TCP: lúc đang chạy migration lần đầu, PostgreSQL chưa nghe TCP
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "so_ban_hang"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  app:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: host=db port=5432 dbname=so_ban_hang user=postgres password=${DB_PASSWORD}
+    ports:
+      # API chưa có đăng nhập nên chỉ mở cho máy này
+      - "127.0.0.1:8000:8000"
+    develop:
+      watch:
+        - path: ./backend/app
+          target: /srv/app
+          action: sync+restart
+        - path: ./backend/pyproject.toml
+          action: rebuild
+
+volumes:
+  db-data:
