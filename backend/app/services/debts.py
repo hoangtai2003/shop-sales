@@ -7,8 +7,12 @@ from app.services import audit, customers
 
 def list_debtors() -> dict:
     with db.read() as cx:
-        debtors = cx.execute(f"SELECT customer_id, name, {customers.BALANCE} FROM customer_debts WHERE balance <> 0 "
-                             "ORDER BY balance DESC, name").fetchall()
+        # Khách đã trả hết vẫn hiện; khách chỉ có đơn đã hủy thì không
+        debtors = cx.execute(
+            f"SELECT d.customer_id, d.name, {customers.BALANCE}, last.type AS last_type, last.at AS last_at FROM customer_debts d "
+            "JOIN LATERAL (SELECT * FROM (SELECT 'order' AS type, sold_at AS at FROM orders WHERE customer_id = d.customer_id AND cancelled_at IS NULL "
+            "UNION ALL SELECT 'payment', paid_at FROM debt_payments WHERE customer_id = d.customer_id AND cancelled_at IS NULL) e "
+            "ORDER BY at DESC LIMIT 1) last ON true ORDER BY balance DESC, d.name").fetchall()
     # Không lấy phần trả dư của khách này trừ vào nợ của khách khác
     return {"total_debt": sum(c["debt"] for c in debtors), "debtor_count": sum(c["debt"] > 0 for c in debtors), "customers": debtors}
 

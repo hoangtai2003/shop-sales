@@ -13,6 +13,8 @@ from starlette.exceptions import HTTPException
 from app import config, db, version
 from app.errors import ApiError
 from app.routers import customers, debts, orders, products, reports
+from app.utils import dates
+from app.web import WebApp
 
 log = logging.getLogger("uvicorn.error")
 
@@ -35,7 +37,9 @@ async def guard(request: Request, call_next):
     if request.method not in ("GET", "HEAD") and request.headers.get("sec-fetch-site") in ("cross-site", "same-site"):
         return JSONResponse({"code": "FORBIDDEN", "message": "Yêu cầu không đến từ trang bán hàng."}, 403)
     response = await call_next(request)
-    response.headers["Cache-Control"] = "no-store"
+    response.headers.setdefault("Cache-Control", "no-store")
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["X-Frame-Options"] = "DENY"
     return response
 
 
@@ -78,7 +82,9 @@ for module in (orders, products, customers, debts, reports):
 @api.get("/version")
 async def get_version():
     """Đổi giá trị nghĩa là có dữ liệu mới, cần tải lại (NFR-02)."""
-    return {"version": version.current()}
+    return {"version": version.current(), "today": dates.local_today()}
 
 
 app.include_router(api)
+if config.frontend_dist().is_dir():
+    app.mount("/", WebApp(directory=config.frontend_dist(), html=True))

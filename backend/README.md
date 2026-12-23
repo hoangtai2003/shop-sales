@@ -21,6 +21,8 @@ uvicorn app.main:app --port 8000
 
 Mở http://127.0.0.1:8000/api/docs để xem và gọi thử từng đường dẫn.
 
+Nếu đã build giao diện (`npm run build` trong `frontend`), mở http://127.0.0.1:8000 là dùng được. Đặt `FRONTEND_DIST` nếu thư mục `dist` nằm chỗ khác.
+
 - Chỉ chạy **một** tiến trình, không dùng `--workers`: số đếm của `/api/version` nằm trong bộ nhớ.
 - API chưa có đăng nhập. Chỉ để nghe ở 127.0.0.1; khi đưa lên máy chủ phải đi qua Nginx có HTTPS và mật khẩu chung (NFR-01).
 

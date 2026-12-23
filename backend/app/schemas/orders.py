@@ -6,7 +6,7 @@ from pydantic import BaseModel, Field, StrictInt
 
 from app.schemas import Category, PaidBy, PaymentMethod
 
-MAX_QUANTITY = 100_000
+MAX_QUANTITY = 999         # SRS 4.8
 MAX_LINES = 200
 
 
@@ -48,6 +48,8 @@ class OrderOut(BaseModel):
     debt_amount: int
     customer_name: str | None
     cancelled_at: dt.datetime | None
+    edited_at: dt.datetime | None           # lần sửa gần nhất, kèm tổng tiền trước khi sửa
+    previous_total: int | None
     editable: bool                          # có hiện nút Sửa không (FR-16)
     items: list[OrderLineOut]
 
@@ -71,5 +73,6 @@ class OrderSummary(BaseModel):
 
 class OrderList(BaseModel):
     date: dt.date | None                    # trống khi tìm mọi ngày
+    revenue: int | None                     # doanh thu cả ngày, không phụ thuộc ô tìm và bộ lọc; trống khi tìm mọi ngày
     orders: list[OrderSummary]
     has_more: bool                          # còn đơn chưa hiện khi tìm mọi ngày
