@@ -19,6 +19,24 @@ Mở http://127.0.0.1:8000 để dùng, http://127.0.0.1:8000/api/docs để th�
 - Migration chỉ tự chạy lúc tạo cơ sở dữ liệu lần đầu. Tệp thêm sau này phải chạy tay:
   `docker compose exec db psql -U postgres -d so_ban_hang -f /docker-entrypoint-initdb.d/<tên tệp>.sql`
 
+## CI/CD
+
+`.github/workflows/ci-cd.yml` chạy trên GitHub Actions:
+
+- Mọi pull request và mọi lần đẩy lên `master`: kiểm thử giao diện, kiểm thử API, build Docker rồi thử bằng Chrome.
+- Trên `master`, khi tất cả đều đạt: đưa đúng image vừa thử lên `ghcr.io/hoangtai2003/shop-sales`, gắn `latest` và mã commit đầy đủ.
+
+Cập nhật máy đang chạy bằng image có sẵn: đặt `APP_IMAGE` trong `.env` (xem `.env.example`), rồi:
+
+```powershell
+git pull
+docker compose pull app
+# Có tệp migration mới thì chạy tay ở bước này, theo lệnh ở phần trên
+docker compose up -d --no-build
+```
+
+Quay về bản cũ: đổi `latest` trong `APP_IMAGE` thành mã commit của bản đó, rồi chạy lại hai lệnh `docker compose`. Migration đã chạy thì không tự lùi lại.
+
 Phần dưới đây dành cho cách chạy không dùng Docker.
 
 ## Cài đặt lần đầu

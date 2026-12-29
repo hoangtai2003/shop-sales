@@ -20,6 +20,8 @@ services:
 
   app:
     build: .
+    # Đặt APP_IMAGE trong .env để dùng image đã build sẵn trên GHCR (xem backend/README.md)
+    image: ${APP_IMAGE:-so-ban-hang-app}
     restart: unless-stopped
     depends_on:
       db:
