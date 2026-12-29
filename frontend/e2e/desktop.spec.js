@@ -168,6 +168,8 @@ test('giá gốc: gõ dở không bị tự tải lại đè lên, Enter xuống
   await first.press('Enter')
   await expect(page.getByLabel(`Giá gốc của ${name} b`)).toBeFocused()
   await expect.poll(async () => (await (await request.get('/api/catalog')).json()).find((p) => p.name === `${name} a`).cost_price).toBe(50000)
+  // Máy chủ lưu xong trước khi trang nhận được trả lời; phải chờ trang biết giá mới rồi mới xóa ô
+  await expect(page.getByText('Đang lưu…')).toHaveCount(0)
   await first.fill('')
   await first.blur()
   await expect(first).toHaveValue('50.000')
